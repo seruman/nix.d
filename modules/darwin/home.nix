@@ -110,6 +110,7 @@ in
     pkgsUnstable.gh
     pkgsUnstable.ghq
     pkgsUnstable.agent-browser
+    localPackages.terminal-browser
     pkgsUnstable.cloudflared
     localPackages.cloudflare-cf
     localPackages.git-hunks

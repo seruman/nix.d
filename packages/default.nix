@@ -40,6 +40,7 @@ rec {
   rex-terminfo = pkgs.callPackage ./rex-terminfo { };
   sleeve = pkgs.callPackage ./sleeve.nix { };
   smolvm = pkgs.callPackage ./smolvm.nix { };
+  terminal-browser = pkgs.callPackage ./terminal-browser.nix { };
   teteye = pkgs.callPackage ./teteye.nix { };
   unfolder = pkgs.callPackage ./unfolder.nix { };
   wb = pkgs.callPackage ./wb.nix { };
