@@ -1,3 +1,7 @@
+if vim.env.REX_BLOCK and vim.env.REX_BLOCK ~= "" then
+	require("seruman.rex-resume")
+end
+
 -- Options (set before lazy.nvim so plugins see correct state at load time)
 vim.o.tabstop = 4
 vim.o.shiftwidth = 4

@@ -1,3 +1,11 @@
+rex.set("resume.trust.pi", {
+	command = { "pi", "--session", rex.match.uuid },
+})
+
+rex.set("resume.trust.nvim", {
+	command = { "nvim", "-S", rex.match.under("~/.local/state/nvim/sessions") },
+})
+
 rex.bind("cmd+p", "client.palette.toggle")
 rex.bind("ctrl+k", "com.superlogical.terminal.clear")
 rex.bind("ctrl+b", "client.mode.enter", { name = "prefix", once = true })
