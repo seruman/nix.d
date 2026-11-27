@@ -20,7 +20,7 @@ let
     {
       aarch64-darwin = {
         arch = "arm64";
-        hash = "sha256-VrXhlNSFztVVZnuLoydhV6gnLp7N6eAB5CivgJhb3Zs=";
+        hash = "sha256-/5WprhYKVbsEF7NQMahsP6UrOSFpmfulQLU1aPLvxus=";
       };
     }
     .${system} or (throw "pi is only packaged for aarch64-darwin");
@@ -34,7 +34,7 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "pi-coding-agent-bin";
-  version = "1.5.2";
+  version = "1.7.0";
 
   src = fetchurl {
     url = "https://github.com/earendil-works/pi/releases/download/v${finalAttrs.version}/pi-darwin-${release.arch}.tar.gz";
@@ -86,7 +86,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
           --set SSL_CERT_FILE ${lib.escapeShellArg caBundle} \
           --set PI_PACKAGE_DIR "${packageDir}" \
           --set-default PI_SKIP_VERSION_CHECK 1 \
-          --set-default PI_TELEMETRY 0 \
           ${envArgs} \
           --prefix PATH : "${runtimeBins}"
 
@@ -113,7 +112,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       --set SSL_CERT_FILE ${lib.escapeShellArg caBundle} \
       --set PI_PACKAGE_DIR "$out/lib/pi" \
       --set-default PI_SKIP_VERSION_CHECK 1 \
-      --set-default PI_TELEMETRY 0 \
       --prefix PATH : "${runtimeBins}"
     runHook postInstall
   '';
