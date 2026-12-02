@@ -56,8 +56,6 @@ in
       "MarkdownPreview.lastVersion" = localPackages.markdown-preview.version;
     };
 
-  home-manager.users.${username}.programs.teteye.enable = true;
-
   environment.etc."resolver/ts.net".enable = false;
 
   services.tailscale = {

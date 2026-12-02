@@ -34,7 +34,6 @@ in
     inputs.nix-homebrew.darwinModules.nix-homebrew
     ./homebrew
     ./packages.nix
-    ./teteye.nix
   ];
 
   options.seruman.darwin = {

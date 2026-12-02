@@ -8,7 +8,6 @@
     casks = [
       "1password"
       "chatgpt"
-      "ghostty@tip"
       "helium-browser"
       "mimestream"
       "monodraw"

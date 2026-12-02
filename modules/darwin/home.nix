@@ -17,12 +17,10 @@ in
     inputs.opnix.homeManagerModules.default
     ./home/fish.nix
     ./home/git.nix
-    ./home/ghostty.nix
     ./home/mr-boxington.nix
     ./home/ollama.nix
     ./home/rex.nix
     ./home/ssh.nix
-    ../home-manager/teteye-config.nix
   ];
 
   home.username = serumanDarwin.username;
