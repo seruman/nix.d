@@ -14,7 +14,7 @@
 
   home-manager.users.${username}.home.packages = [
     pkgsUnstable.cloudflared
-    localPackages.cloudflare-cf
+    pkgsUnstable.cf
     pkgsUnstable.yt-dlp
   ];
 }

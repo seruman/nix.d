@@ -12,9 +12,6 @@ rec {
   claude-code = pkgs.callPackage ./claude-code.nix {
     inherit (pkgsUnstable) claude-code;
   };
-  cloudflare-cf = pkgs.callPackage ./cloudflare-cf.nix {
-    inherit (pkgsUnstable) nodejs;
-  };
   container = pkgs.callPackage ./container.nix { };
   git-hunks = pkgs.callPackage ./git-hunks.nix { };
   glide = pkgs.callPackage ./glide.nix {

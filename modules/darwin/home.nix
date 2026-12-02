@@ -51,6 +51,8 @@ in
     EDITOR = "nvim";
     PAGER = "less";
     LESS = "-R --mouse";
+    CF_SEND_TELEMETRY = "false";
+    DO_NOT_TRACK = "1";
     LIGHTPANDA_DISABLE_TELEMETRY = "true";
     OP_BIOMETRIC_UNLOCK_ENABLED = "true";
     WB_UPDATE_CHECK = "off";
