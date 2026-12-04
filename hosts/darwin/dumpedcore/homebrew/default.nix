@@ -28,12 +28,13 @@
       "mullvad-vpn"
       "prusaslicer"
     ];
-    masApps = {
-      "Pixelmator Pro" = 1289583905;
-      "GarageBand" = 682658836;
-      "Xcode" = 497799835;
-      "Ivory for Mastodon by Tapbots" = 6444602274;
-      "field-kit" = 1612653346;
-    };
+  };
+
+  seruman.darwin.appStoreApps = {
+    "/Applications/Pixelmator Pro.app" = 1289583905;
+    "/Applications/GarageBand.app" = 682658836;
+    "/Applications/Xcode.app" = 497799835;
+    "/Applications/Ivory.app" = 6444602274;
+    "/Applications/field-kit.app" = 1612653346;
   };
 }
