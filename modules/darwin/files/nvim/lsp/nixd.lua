@@ -31,7 +31,6 @@ local function read_project_settings(start_path)
 end
 
 return {
-	cmd = { "nixd" },
 	filetypes = { "nix" },
 	root_markers = { "flake.nix", ".git" },
 	settings = read_project_settings(),
