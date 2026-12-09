@@ -10,7 +10,7 @@
   "packages": [
     "~/src/github.com/seruman/pi-things",
     "npm:@plannotator/pi-extension",
-    "git:github.com/earendil-works/pi-claude-code"
+    "git:github.com/seruman/pi-claude-code"
   ],
   "npmCommand": [
     "bun"
