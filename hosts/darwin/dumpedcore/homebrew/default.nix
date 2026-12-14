@@ -24,6 +24,8 @@
       "seruman/dumpedcore/epson-photo-plus"
       "seruman/dumpedcore/epson-software-updater"
       "affinity"
+      "chatgpt"
+      "claude"
       "mullvad-browser"
       "mullvad-vpn"
       "prusaslicer"

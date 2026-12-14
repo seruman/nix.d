@@ -71,7 +71,6 @@ in
 
   home.packages = [
     pkgsUnstable._1password-cli
-    localPackages.claude-code
     localPackages.pi
 
     localPackages.bttf

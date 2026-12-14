@@ -29,7 +29,6 @@ in
       global.autoUpdate = false;
       casks = [
         "1password"
-        "chatgpt"
         "helium-browser"
         "mimestream"
         "monodraw"
