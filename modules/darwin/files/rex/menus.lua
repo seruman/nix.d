@@ -39,7 +39,7 @@ local function chomp(text)
 	return (text:gsub("\n$", ""))
 end
 
-local function repo_name(repo)
+local function remote_info(repo)
 	local remote = rex.exec({ "git", "-C", repo, "config", "--get", "gwt.remote" }, { env = env() }).stdout
 	remote = chomp(remote)
 	if remote == "" then
@@ -50,6 +50,8 @@ local function repo_name(repo)
 	if not name then
 		error("cannot derive a project name from remote " .. remote, 0)
 	end
+	local authority = url:match("^%a[%w+.-]*://([^/]+)/") or url:match("^([^/:]+):")
+	local host = authority:gsub("^.*@", ""):gsub(":%d+$", "")
 	name = name:gsub("[?#].*$", "")
 		:gsub("%%(%x%x)", function(hex)
 			return string.char(tonumber(hex, 16))
@@ -57,7 +59,17 @@ local function repo_name(repo)
 		:gsub("^/+", "")
 		:gsub("/+$", "")
 		:gsub("%.git$", "")
-	return name
+	return { name = name, host = host, remote = remote }
+end
+
+local pr_hosts = { ["github.com"] = true }
+local ok, extra = pcall(require, "pr_hosts")
+if ok then
+	for _, host in ipairs(extra) do
+		pr_hosts[host] = true
+	end
+elseif not tostring(extra):find("module 'pr_hosts' not found", 1, true) then
+	error(extra, 0)
 end
 
 local function cwd(ctx)
@@ -94,7 +106,7 @@ local function open(ctx, target, dir, repo)
 		return
 	end
 
-	local name = repo_name(repo or dir)
+	local name = remote_info(repo or dir).name
 	local session_id, window_id
 	for _, session in ipairs(rex.call("session.list").sessions or {}) do
 		if session.label == name then
@@ -206,6 +218,67 @@ local function memos(ctx, repo)
 	open(ctx, target, choice, repo)
 end
 
+local function pull_requests(ctx, repo)
+	repo = repo or cwd(ctx)
+	local info = remote_info(repo)
+	if not pr_hosts[info.host] then
+		error("pull requests are not enabled for " .. info.host, 0)
+	end
+	local slug = info.host .. "/" .. info.name
+
+	local items = {}
+	local list = run({
+		"gh",
+		"pr",
+		"list",
+		"-R",
+		slug,
+		"--limit",
+		"100",
+		"--json",
+		"number,title,headRefName,author,isDraft,isCrossRepository",
+	})
+	for _, pr in ipairs(rex.json.decode(list)) do
+		items[#items + 1] = {
+			id = tostring(pr.number),
+			title = pr.title,
+			subtitle = "#" .. pr.number .. " " .. pr.headRefName,
+			detail = pr.isDraft and "Draft" or (pr.author or {}).login,
+			icon = "branch",
+		}
+	end
+	local number = rex.ui.pick({ title = "Pull requests", items = items })
+	if not number then
+		return
+	end
+	local pr
+	for _, candidate in ipairs(rex.json.decode(list)) do
+		if tostring(candidate.number) == number then
+			pr = candidate
+		end
+	end
+
+	local target = pick_target("Open #" .. number)
+	if not target then
+		return
+	end
+
+	-- git-wt uses the branch name as the directory name, so keep it flat.
+	local branch = pr.isCrossRepository and ("pr-" .. number) or pr.headRefName:gsub("[^%w._-]", "-")
+	local dir
+	for _, tree in ipairs(rex.json.decode(run({ "git", "-C", repo, "wt", "list", "--json" }))) do
+		if tree.branch == branch or tree.branch == pr.headRefName then
+			dir = tree.path
+		end
+	end
+	if not dir then
+		local ref = "refs/remotes/" .. info.remote .. "/pr/" .. number
+		run({ "git", "-C", repo, "fetch", info.remote, "+refs/pull/" .. number .. "/head:" .. ref })
+		dir = rex.json.decode(run({ "git", "-C", repo, "wt", "new", "--json", "--base", ref, "--", branch })).path
+	end
+	open(ctx, target, dir, repo)
+end
+
 local function repos(ctx)
 	local roots = {}
 	for root in lines(run({ "ghq", "root", "--all" })) do
@@ -226,20 +299,23 @@ local function repos(ctx)
 	if not repo then
 		return
 	end
-	local target = rex.ui.pick({
-		title = "Open repository",
-		items = {
-			{ id = "tab", title = "Project tab", icon = "terminal" },
-			{ id = "right", title = "Split right", icon = "terminal" },
-			{ id = "below", title = "Split below", icon = "terminal" },
-			{ id = "worktrees", title = "Worktrees…", icon = "branch" },
-			{ id = "memos", title = "Memos…", icon = "document" },
-		},
-	})
+	local actions = {
+		{ id = "tab", title = "Project tab", icon = "terminal" },
+		{ id = "right", title = "Split right", icon = "terminal" },
+		{ id = "below", title = "Split below", icon = "terminal" },
+		{ id = "worktrees", title = "Worktrees…", icon = "branch" },
+		{ id = "memos", title = "Memos…", icon = "document" },
+	}
+	if pr_hosts[remote_info(repo).host] then
+		actions[#actions + 1] = { id = "prs", title = "Pull requests…", icon = "branch" }
+	end
+	local target = rex.ui.pick({ title = "Open repository", items = actions })
 	if target == "worktrees" then
 		worktrees(ctx, repo)
 	elseif target == "memos" then
 		memos(ctx, repo)
+	elseif target == "prs" then
+		pull_requests(ctx, repo)
 	elseif target then
 		open(ctx, target, repo)
 	end
@@ -314,6 +390,7 @@ for _, menu in ipairs({
 	{ "gpick_repos", "Pick Repository", repos },
 	{ "gpick_worktrees", "Pick Worktree", worktrees },
 	{ "gpick_memos", "Pick Memo", memos },
+	{ "gpick_prs", "Pick Pull Request", pull_requests },
 	{ "bpick_floating", "Pick Floating Block", floating },
 	{ "bpick_detached", "Attach Block", detached },
 }) do
